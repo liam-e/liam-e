@@ -1,3 +1,9 @@
+# Fork goal (overrides conflicting upstream rules)
+
+This fork targets self-hosted deployment on a Pi 4. Where the rules below
+conflict with the goal above, **this section wins**. Studio-specific patterns
+(workspace secrets, gateway auth, `mistral.json` deployment) are out of scope.
+
 # Goal
 
 Make liam-e self-hostable on a Raspberry Pi 4 (ARM64, 4 GB RAM) using Docker Compose,
