@@ -1,3 +1,61 @@
+# Goal
+
+Make liam-e self-hostable on a Raspberry Pi 4 (ARM64, 4 GB RAM) using Docker Compose,
+decoupled from Mistral Studio.
+
+## Constraints
+
+- Target: ARM64, 4 GB total RAM (budget ~1.5 GB for the app stack)
+- No Mistral Studio dependency — use a raw `MISTRAL_API_KEY` env var
+- No Studio workspace secrets — use Fernet with a locally-generated key
+- Must run as a single `docker compose up -d` command
+- All data persisted to a volume (Postgres)
+
+## What to change
+
+1. **`Dockerfile`** (new, at repo root) — multi-stage build:
+   - Stage 1: Build `apps/web` with Bun (Vite production build)
+   - Stage 2: Build `apps/api` with uv/Python 3.14
+   - Stage 3: Slim runtime image serving both (API serves static files)
+   - Base images must have ARM64 variants
+
+2. **`compose.yaml`** (replace the existing dev-oriented one) — production config:
+   - `db`: `pgvector/pgvector:pg16`, volume for data, `mem_limit: 256m`
+   - `app`: built from `Dockerfile`, `mem_limit: 1g`
+   - Env vars: `DATABASE_URL`, `MISTRAL_API_KEY`, `FERNET_KEY`
+   - No Studio-specific env vars
+
+3. **`.env.example`** — update for self-hosted usage:
+   - `MISTRAL_API_KEY=`
+   - `FERNET_KEY=` (generate with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`)
+   - `DATABASE_URL=postgresql+asyncpg://liam:liam@db:5432/liam_e`
+
+4. **`apps/api`** — audit for Studio-specific code paths:
+   - `MISTRAL_SECRETS_ENABLED` should default to `false`
+   - Fernet key should come from `FERNET_KEY` env var (not Studio secrets)
+   - Any Studio gateway auth checks should be bypassable via env flag
+
+## What NOT to change
+
+- Core mail sync logic, confirmation flow, or security model
+- `AGENTS.md` rules about not sending without confirmation
+- Test suite (keep passing)
+- The `apps/chat-app` sub-application (out of scope)
+
+## Verification
+
+After changes, the following must work on a Pi 4:
+
+```bash
+docker compose up -d --build
+# → Postgres starts, migrations run, app serves on :3000
+curl localhost:3000/api/health  # → 200   
+
+
+
+# !!! FROM ORGINAL REPO !!!
+
+
 # liam-e — universal mail app in Mistral Studio
 
 A Mistral app (see `mistral.json`) that manages **all mail accounts in one place** — Gmail,
