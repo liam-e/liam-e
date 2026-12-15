@@ -27,9 +27,8 @@ EXCLUDE = {
     "wsb-tracker-legacy",  # older copy of wsb-tracker
 }
 INTRO = """\
-I build software around data, finance and the web: stock-sentiment trackers,
-election poll analysis, browser-based developer tools and, lately, local AI
-pipelines.
+I build things that crunch data, live on the web and occasionally run in your
+terminal: stock-sentiment trackers, browser-based tools and local AI pipelines.
 
 🌐 [liamensbey.com](https://liamensbey.com)"""
 
@@ -97,8 +96,6 @@ def featured(user: str) -> list[dict]:
 
 def readme(user: str) -> str:
     """Build the full profile README."""
-    profile, _ = api(f"/users/{user}")
-    first_name = (profile.get("name") or user).split()[0]
     this_repo, _ = api(f"/repos/{user}/{user}")
     rows = [
         f"| [**{r['name']}**]({r['html_url']}) | {description(r) or '—'} | {r.get('language') or '—'} |"
@@ -113,8 +110,6 @@ def readme(user: str) -> str:
             " see there for that project's own README."
         )
     return "\n".join([
-        f"# Hi, I'm {first_name} 👋",
-        "",
         INTRO,
         "",
         "## Featured projects",
