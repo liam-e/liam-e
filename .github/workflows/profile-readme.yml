@@ -1,0 +1,41 @@
+# Regenerate README.md, the GitHub profile README for liam-e, from the
+# account's public repos. Commits only when the README changes.
+name: Profile README
+
+on:
+  schedule:
+    - cron: "30 18 * * *"   # daily, 07:30 NZDT
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: [".github/scripts/profile_readme.py", ".github/workflows/profile-readme.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-readme
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate README.md
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/profile_readme.py > README.md
+
+      - name: Commit and push if it changed
+        run: |
+          if git diff --quiet README.md; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "Update profile README"
+          git push
