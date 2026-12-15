@@ -1,8 +1,5 @@
-# Hi, I'm Liam 👋
-
-I build software around data, finance and the web: stock-sentiment trackers,
-election poll analysis, browser-based developer tools and, lately, local AI
-pipelines.
+I build things that crunch data, live on the web and occasionally run in your
+terminal: stock-sentiment trackers, browser-based tools and local AI pipelines.
 
 🌐 [liamensbey.com](https://liamensbey.com)
 
