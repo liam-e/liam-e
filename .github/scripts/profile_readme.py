@@ -24,7 +24,7 @@ API = "https://api.github.com"
 FEATURED = 6
 # Repos never featured: forks are skipped automatically; these are listed by hand.
 EXCLUDE = {
-    "finance",  # older copy of wsb-tracker
+    "wsb-tracker-legacy",  # older copy of wsb-tracker
 }
 INTRO = """\
 I build software around data, finance and the web: stock-sentiment trackers,
