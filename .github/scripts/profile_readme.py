@@ -1,8 +1,8 @@
 """Generate the GitHub profile README (README.md) for this account.
 
 This repository is named after the account, so GitHub shows its README.md on
-the profile page. It is also a fork of another project, so the README ends
-with a pointer to the upstream project's own README.
+the profile page. It is also a fork of another project, which the README
+credits near the end.
 
 The featured list is the account's public, non-fork, non-archived repos,
 ranked by number of commits (ties: most recently pushed first).
@@ -27,10 +27,10 @@ EXCLUDE = {
     "wsb-tracker-legacy",  # older copy of wsb-tracker
 }
 INTRO = """\
-I build things that crunch data, live on the web and occasionally run in your
-terminal: stock-sentiment trackers, browser-based tools and local AI pipelines.
+I build things that crunch data, live on the web and occasionally run in your terminal.
 
-🌐 [liamensbey.com](https://liamensbey.com)"""
+[liamensbey.com](https://liamensbey.com)"""
+SIGN_OFF = "🐈\u200d⬛"  # black cat: a cat joined to a black square
 
 
 def api(path: str, raw: bool = False) -> tuple[object, dict[str, str]]:
@@ -56,10 +56,11 @@ def commit_count(full_name: str) -> int:
     return int(match.group(1)) if match else len(commits)
 
 
-def plain(text: str, limit: int = 110) -> str:
-    """Markdown to one line of plain text, cut at a word boundary."""
+def plain(text: str, limit: int = 140) -> str:
+    """Markdown to the first sentence as plain text, cut at a word boundary."""
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", " ".join(text.split()))
-    text = re.sub(r"[`*_]", "", text).replace("|", "\\|")
+    text = re.sub(r"[`*_]", "", text)
+    text = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0].rstrip(".")
     if len(text) > limit:
         text = text[: limit - 3].rsplit(" ", 1)[0].rstrip(",;:") + "..."
     return text
@@ -97,32 +98,13 @@ def featured(user: str) -> list[dict]:
 def readme(user: str) -> str:
     """Build the full profile README."""
     this_repo, _ = api(f"/repos/{user}/{user}")
-    rows = [
-        f"| [**{r['name']}**]({r['html_url']}) | {description(r) or '—'} | {r.get('language') or '—'} |"
-        for r in featured(user)
-    ]
-    # Absolute link: relative links resolve against the profile URL, not the repo.
-    script = f"{this_repo['html_url']}/blob/{this_repo['default_branch']}/.github/scripts/profile_readme.py"
-    footer = f"<sub>Generated daily by [`profile_readme.py`]({script})."
+    lines = [INTRO, ""]
+    for repo in featured(user):
+        about = description(repo)
+        lines.append(f"- [{repo['name']}]({repo['html_url']})" + (f": {about}" if about else ""))
     if parent := this_repo.get("parent"):
-        footer += (
-            f" This repository is also a fork of [{parent['full_name']}]({parent['html_url']});"
-            " see there for that project's own README."
-        )
-    return "\n".join([
-        INTRO,
-        "",
-        "## Featured projects",
-        "",
-        "| Project | What it is | Language |",
-        "|---|---|---|",
-        *rows,
-        "",
-        f"[All public repositories →](https://github.com/{user}?tab=repositories)",
-        "",
-        footer + "</sub>",
-        "",
-    ])
+        lines += ["", f"<sub>This repository is a fork of [{parent['full_name']}]({parent['html_url']}).</sub>"]
+    return "\n".join([*lines, "", SIGN_OFF, ""])
 
 
 if __name__ == "__main__":
