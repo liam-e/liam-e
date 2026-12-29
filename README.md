@@ -1,9 +1,9 @@
-I build things that crunch data, live on the web and occasionally run in your terminal.
+I design and build software for data analysis, developer tools and the web. More at [liamensbey.com](https://liamensbey.com).
 
-[liamensbey.com](https://liamensbey.com)
-
-- [wsb-tracker](https://github.com/liam-e/wsb-tracker): Scrapes WallStreetBets for stock ticker mentions and sentiment, and charts them against price (2020-21)
-- [budgie](https://github.com/liam-e/budgie): An app aimed at simplifying budgeting
+- [budgie](https://github.com/liam-e/budgie): a budgeting app that never asks for your bank login. .NET, PostgreSQL and Next.js
+- [wsb-tracker](https://github.com/liam-e/wsb-tracker): stock mentions and sentiment on WallStreetBets, through the GameStop short squeeze. Python
+- [pathfinding-visualiser](https://github.com/liam-e/pathfinding-visualiser): watch A\* and Dijkstra's algorithm find the shortest path. TypeScript, with no frameworks
+- [snowmans-land](https://github.com/liam-e/snowmans-land): a sliding puzzle game on ice. p5.js
 
 <sub>This repository is a fork of [blackpenguin-labs/liam-e](https://github.com/blackpenguin-labs/liam-e).</sub>
 
